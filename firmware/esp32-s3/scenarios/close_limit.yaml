@@ -1,0 +1,28 @@
+name: close_limit
+version: 1
+author: GateOS
+
+steps:
+  - set-control:
+      part-id: btn_limit_open
+      control: pressed
+      value: 1
+  - delay: 200ms
+  - set-control:
+      part-id: btn_limit_open
+      control: pressed
+      value: 0
+  - delay: 200ms
+  - set-control:
+      part-id: btn_limit_closed
+      control: pressed
+      value: 1
+  - delay: 200ms
+  - expect-pin:
+      part-id: esp
+      pin: 5
+      value: 1
+  - set-control:
+      part-id: btn_limit_closed
+      control: pressed
+      value: 0

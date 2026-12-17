@@ -1,0 +1,33 @@
+# Wokwi scenario: OPEN motion reaches open limit
+# Requires wokwi-cli and a built firmware image.
+name: open_limit
+version: 1
+author: GateOS
+
+steps:
+  - set-control:
+      part-id: btn_limit_closed
+      control: pressed
+      value: 1
+  - delay: 500ms
+  - set-control:
+      part-id: btn_limit_closed
+      control: pressed
+      value: 0
+  - delay: 500ms
+  # Firmware would receive MQTT OPEN from GateOS; in pure Wokwi this scenario
+  # validates limit switch wiring / GPIO readability. Full MQTT OPEN is covered
+  # by Python simulator e2e and manual Wokwi+broker labs.
+  - set-control:
+      part-id: btn_limit_open
+      control: pressed
+      value: 1
+  - delay: 200ms
+  - expect-pin:
+      part-id: esp
+      pin: 4
+      value: 1
+  - set-control:
+      part-id: btn_limit_open
+      control: pressed
+      value: 0

@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0b0f14;
+  --panel: #121821;
+  --border: #1e2a3a;
+  --accent: #3d9cf0;
+  --text: #e8eef7;
+  --muted: #8b9bb4;
+}
+
+html,
+body {
+  min-height: 100%;
+  background:
+    radial-gradient(1100px 520px at 8% -8%, #152033 0%, transparent 55%),
+    radial-gradient(800px 420px at 100% 0%, #10241c 0%, transparent 42%),
+    var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-geist-sans), "IBM Plex Sans", system-ui, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #243247 transparent;
+}

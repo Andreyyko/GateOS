@@ -1,0 +1,107 @@
+{
+  "$schema": "./schema.json",
+  "id": "esp32-s3-gateos-lab",
+  "title": "GateOS ESP32-S3 Lab Controller (conceptual)",
+  "description": "Conceptual GateOS controller pin map for the Hardware Lab and Wokwi/ESP-IDF demos. Not a DoorHan OEM wiring diagram.",
+  "mcu": "esp32-s3",
+  "voltage": "3V3 logic",
+  "assumptions": [
+    "All digital inputs are active-HIGH when asserted (limit hit, beam broken, obstruction present, button pressed, power OK).",
+    "Relay coil drive is active-HIGH via a transistor/optocoupler stage (not shown).",
+    "Motor direction uses two mutually exclusive outputs (never both HIGH).",
+    "Physical E-stop and manufacturer interlocks are OUTSIDE this controller and must remain hard-wired.",
+    "Pin numbers match the Wokwi ESP32-S3 diagram in firmware/esp32-s3/diagram.json."
+  ],
+  "signals": {
+    "limit_open": {
+      "label": "Limit OPEN",
+      "direction": "input",
+      "gpio": 4,
+      "active": "high",
+      "component": "limit_switch_open",
+      "description": "Limit switch at fully open position"
+    },
+    "limit_closed": {
+      "label": "Limit CLOSED",
+      "direction": "input",
+      "gpio": 5,
+      "active": "high",
+      "component": "limit_switch_closed",
+      "description": "Limit switch at fully closed position"
+    },
+    "photoelectric": {
+      "label": "Photoelectric",
+      "direction": "input",
+      "gpio": 6,
+      "active": "high",
+      "component": "photoelectric",
+      "description": "Beam broken / path blocked"
+    },
+    "obstruction": {
+      "label": "Obstruction",
+      "direction": "input",
+      "gpio": 7,
+      "active": "high",
+      "component": "obstruction",
+      "description": "Edge/obstruction sensor asserted"
+    },
+    "manual_button": {
+      "label": "Manual button",
+      "direction": "input",
+      "gpio": 8,
+      "active": "high",
+      "component": "manual_button",
+      "description": "Local manual control input"
+    },
+    "power_ok": {
+      "label": "Power OK",
+      "direction": "input",
+      "gpio": 9,
+      "active": "high",
+      "component": "power_monitor",
+      "description": "Controller power rail healthy"
+    },
+    "motor_relay": {
+      "label": "Motor relay",
+      "direction": "output",
+      "gpio": 10,
+      "active": "high",
+      "component": "relay_motor",
+      "description": "Energizes motor drive relay"
+    },
+    "direction_open": {
+      "label": "Direction OPEN",
+      "direction": "output",
+      "gpio": 11,
+      "active": "high",
+      "component": "motor_driver",
+      "description": "Assert OPEN direction"
+    },
+    "direction_close": {
+      "label": "Direction CLOSE",
+      "direction": "output",
+      "gpio": 12,
+      "active": "high",
+      "component": "motor_driver",
+      "description": "Assert CLOSE direction"
+    }
+  },
+  "power_rails": [
+    { "id": "3v3", "label": "3V3", "description": "Logic supply for sensors" },
+    { "id": "gnd", "label": "GND", "description": "Common ground" },
+    { "id": "vin", "label": "VIN/5V", "description": "Relay / peripheral supply (lab only)" }
+  ],
+  "connections": [
+    { "from": "esp32.GPIO4", "to": "limit_switch_open.signal", "signal": "limit_open" },
+    { "from": "esp32.GPIO5", "to": "limit_switch_closed.signal", "signal": "limit_closed" },
+    { "from": "esp32.GPIO6", "to": "photoelectric.signal", "signal": "photoelectric" },
+    { "from": "esp32.GPIO7", "to": "obstruction.signal", "signal": "obstruction" },
+    { "from": "esp32.GPIO8", "to": "manual_button.signal", "signal": "manual_button" },
+    { "from": "esp32.GPIO9", "to": "power_monitor.signal", "signal": "power_ok" },
+    { "from": "esp32.GPIO10", "to": "relay_motor.coil", "signal": "motor_relay" },
+    { "from": "esp32.GPIO11", "to": "motor_driver.dir_open", "signal": "direction_open" },
+    { "from": "esp32.GPIO12", "to": "motor_driver.dir_close", "signal": "direction_close" },
+    { "from": "esp32.3V3", "to": "sensor_rail.3v3", "signal": null },
+    { "from": "esp32.GND", "to": "common.gnd", "signal": null }
+  ]
+}

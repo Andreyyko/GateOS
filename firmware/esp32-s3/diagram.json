@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "author": "GateOS",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": { "env": "arduino-community" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": -40,
+      "left": 280,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_open",
+      "top": 120,
+      "left": 280,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_close",
+      "top": 180,
+      "left": 280,
+      "attrs": { "color": "orange" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_limit_open",
+      "top": -80,
+      "left": 420,
+      "attrs": { "color": "green", "label": "LIMIT_OPEN" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_limit_closed",
+      "top": -20,
+      "left": 420,
+      "attrs": { "color": "blue", "label": "LIMIT_CLOSED" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_photo",
+      "top": 40,
+      "left": 420,
+      "attrs": { "color": "yellow", "label": "PHOTO" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_obst",
+      "top": 100,
+      "left": 420,
+      "attrs": { "color": "red", "label": "OBSTACLE" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_manual",
+      "top": 160,
+      "left": 420,
+      "attrs": { "color": "grey", "label": "MANUAL" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_power_ok",
+      "top": 220,
+      "left": 420,
+      "attrs": { "color": "green", "label": "POWER_OK" }
+    }
+  ],
+  "connections": [
+    ["esp:GND.1", "btn_limit_open:2.l", "black", []],
+    ["esp:4", "btn_limit_open:1.r", "green", []],
+    ["esp:GND.1", "btn_limit_closed:2.l", "black", []],
+    ["esp:5", "btn_limit_closed:1.r", "blue", []],
+    ["esp:GND.1", "btn_photo:2.l", "black", []],
+    ["esp:6", "btn_photo:1.r", "yellow", []],
+    ["esp:GND.1", "btn_obst:2.l", "black", []],
+    ["esp:7", "btn_obst:1.r", "red", []],
+    ["esp:GND.1", "btn_manual:2.l", "black", []],
+    ["esp:8", "btn_manual:1.r", "gray", []],
+    ["esp:GND.1", "btn_power_ok:2.l", "black", []],
+    ["esp:9", "btn_power_ok:1.r", "lime", []],
+    ["esp:10", "relay1:IN", "violet", []],
+    ["esp:GND.2", "relay1:GND", "black", []],
+    ["esp:5V", "relay1:VCC", "red", []],
+    ["esp:11", "led_open:A", "green", []],
+    ["esp:GND.3", "led_open:C", "black", []],
+    ["esp:12", "led_close:A", "orange", []],
+    ["esp:GND.3", "led_close:C", "black", []]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,41 @@
+# Production-oriented overlay — do NOT publish Postgres or MQTT admin ports.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Requires strong secrets in .env (SECRET_KEY, DB password, MQTT passwords).
+
+services:
+  postgres:
+    ports: []  # not exposed on host
+    restart: always
+
+  mosquitto:
+    ports: []  # terminate MQTT behind internal network / TLS proxy
+    restart: always
+
+  api:
+    restart: always
+    environment:
+      ENVIRONMENT: production
+      MQTT_TLS: ${MQTT_TLS:-false}
+    ports: []  # served via reverse proxy only
+
+  web:
+    restart: always
+    ports: []
+
+  simulator:
+    profiles: ["lab"]  # not started in production by default
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - api
+      - web
+    networks:
+      - gateos

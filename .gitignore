@@ -1,0 +1,69 @@
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Keep internal docs out of the public repo
+docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+.tox/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Docker / local data
+infra/mosquitto/data/*
+!infra/mosquitto/data/.gitkeep
+infra/postgres-data/
+
+# Logs
+*.log
+logs/
+
+# Secrets
+*.pem
+*.key
+passwords.txt
+!infra/mosquitto/config/passwords.example
+
+# Test artifacts
+playwright-report/
+test-results/
+coverage/
+
+# ESP-IDF / Wokwi build outputs
+firmware/**/build/
+firmware/**/sdkconfig
+firmware/**/sdkconfig.old
+firmware/**/dependencies.lock
+.wokwi/

@@ -1,0 +1,8 @@
+# Educational Wokwi project: DoorHan V1 dry-contact wiring (START/PED).
+# Open this folder in the Wokwi VS Code extension or paste diagram.json + sketch.ino
+# into a new ESP32-S3 project on https://wokwi.com
+#
+# This is NOT the lab ESP-IDF firmware (../diagram.json + ../main).
+
+[wokwi]
+version = 1

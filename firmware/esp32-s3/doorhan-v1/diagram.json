@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "author": "GateOS",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": { "env": "arduino-community" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay_start",
+      "top": -48,
+      "left": 268.8,
+      "attrs": { "label": "K1 START" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay_ped",
+      "top": 96,
+      "left": 268.8,
+      "attrs": { "label": "K2 PED" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_start",
+      "top": -44.4,
+      "left": 512.6,
+      "attrs": { "color": "green", "label": "START pulse" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_ped",
+      "top": 99.6,
+      "left": 512.6,
+      "attrs": { "color": "orange", "label": "PED pulse" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -115.2,
+      "left": 0,
+      "attrs": {
+        "text": "GateOS V1 DoorHan — ESP32 GPIO4/5 → dry contacts START/PED"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "note_power",
+      "top": 240,
+      "left": 0,
+      "attrs": {
+        "text": "IRL: VCC=5V from MORNSUN(AUX) or USB. COM→DoorHan GND, NO→START/PED. Pulse only."
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "note_doorhan",
+      "top": -9.6,
+      "left": 585.6,
+      "attrs": {
+        "text": "DoorHan side\n(simulated by LEDs)"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:GND.1", "relay_start:GND", "black", ["h0"]],
+    ["esp:GND.1", "relay_ped:GND", "black", ["h0"]],
+    ["esp:5V", "relay_start:VCC", "red", ["h20"]],
+    ["esp:5V", "relay_ped:VCC", "red", ["h20"]],
+    ["esp:4", "relay_start:IN", "green", ["h40"]],
+    ["esp:5", "relay_ped:IN", "orange", ["h40"]],
+    ["relay_start:COM", "esp:3V3", "red", ["h30"]],
+    ["relay_ped:COM", "esp:3V3", "red", ["h30"]],
+    ["relay_start:NO", "led_start:A", "green", ["h20"]],
+    ["led_start:C", "esp:GND.2", "black", ["h0"]],
+    ["relay_ped:NO", "led_ped:A", "orange", ["h20"]],
+    ["led_ped:C", "esp:GND.2", "black", ["h0"]]
+  ],
+  "dependencies": {}
+}

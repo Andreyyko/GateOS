@@ -1,0 +1,146 @@
+# GateOS — local development stack
+# Usage: cp .env.example .env && docker compose up --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gateos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gateos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gateos_dev_password_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-gateos}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - gateos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gateos} -d ${POSTGRES_DB:-gateos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - gateos
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    container_name: gateos-mosquitto
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+      - "${MQTT_WS_PORT:-9001}:9001"
+    volumes:
+      - ./infra/mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./infra/mosquitto/config/acl.conf:/mosquitto/config/acl.conf:ro
+      - ./infra/mosquitto/config/passwords.txt:/mosquitto/config/passwords.txt:ro
+      - gateos_mosquitto_data:/mosquitto/data
+      - gateos_mosquitto_log:/mosquitto/log
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mosquitto_sub -h localhost -t '$$SYS/broker/version' -C 1 -i healthcheck -W 3 -u gateos_backend -P mqtt_backend_password_change_me || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - gateos
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: gateos-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://gateos:gateos_dev_password_change_me@postgres:5432/gateos}
+      DATABASE_URL_SYNC: ${DATABASE_URL_SYNC:-postgresql://gateos:gateos_dev_password_change_me@postgres:5432/gateos}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./packages/protocol:/app/packages/protocol
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - gateos
+
+  simulator:
+    build:
+      context: .
+      dockerfile: apps/simulator/Dockerfile
+    container_name: gateos-simulator
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+    ports:
+      - "${SIMULATOR_FAULT_API_PORT:-8100}:8100"
+    volumes:
+      - ./apps/simulator:/app/apps/simulator
+      - ./packages/protocol:/app/packages/protocol
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8100/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - gateos
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: gateos-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000/ws}
+      NEXT_PUBLIC_SIMULATOR_URL: ${NEXT_PUBLIC_SIMULATOR_URL:-http://localhost:8100}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - gateos
+
+volumes:
+  gateos_pgdata:
+  gateos_mosquitto_data:
+  gateos_mosquitto_log:
+
+networks:
+  gateos:
+    driver: bridge
+    name: gateos-net

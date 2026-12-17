@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gateos.local/gpio-config/boards/schema.json",
+  "type": "object",
+  "required": ["id", "title", "mcu", "signals", "connections"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "mcu": { "type": "string" },
+    "voltage": { "type": "string" },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "signals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "direction", "gpio", "active", "component"],
+        "properties": {
+          "label": { "type": "string" },
+          "direction": { "enum": ["input", "output"] },
+          "gpio": { "type": "integer", "minimum": 0, "maximum": 48 },
+          "active": { "enum": ["high", "low"] },
+          "component": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "power_rails": { "type": "array" },
+    "connections": { "type": "array" }
+  }
+}

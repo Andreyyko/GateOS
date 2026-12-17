@@ -1,0 +1,11 @@
+# Wokwi CLI project for GateOS ESP32-S3 lab firmware
+# Docs: https://docs.wokwi.com/wokwi-ci/cli-usage
+# Requires WOKWI_CLI_TOKEN in the environment (never commit the token).
+
+[wokwi]
+version = 1
+firmware = 'build/gateos_esp32_s3.bin'
+elf = 'build/gateos_esp32_s3.elf'
+
+# Optional: RFC scenarios for automated tests
+# wokwi-cli . --scenario scenarios/open_limit.yaml
